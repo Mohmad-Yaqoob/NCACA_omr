@@ -1,0 +1,249 @@
+% =====================================================================
+%  NCACA — Teacher Questionnaire — OMR ANSWER SHEET
+%  2-page, two-column Yes/No questionnaire.  Compile TWICE (frame overlay).
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,top=34mm,bottom=18mm,left=13mm,right=13mm]{geometry}
+\usepackage{tikz}
+\usepackage{multicol}
+\usepackage{eso-pic}
+\usepackage{xifthen}
+\usetikzlibrary{calc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{2pt}
+
+\definecolor{ncmaroon}{HTML}{9B2F4C}
+\definecolor{ncrose}{HTML}{C56076}
+\definecolor{nclight}{HTML}{F3E3E7}
+\definecolor{ncink}{HTML}{2B2B2B}
+\definecolor{ncgrid}{HTML}{C9A9B2}
+
+\def\br{1.55}
+\def\cs{2.4}
+% ---- tunable per sheet ----
+\def\qfont{\footnotesize}       % question + text size
+\def\numfont{\footnotesize}   % question-number size
+\def\rowgap{2.4mm}     % vertical space after each row
+
+\tikzset{
+  bubble/.style={draw=ncmaroon, line width=0.35pt},
+  fbubble/.style={draw=ncmaroon, fill=ncmaroon, line width=0.35pt},
+  cbox/.style={draw=ncink, line width=0.35pt},
+  panel/.style={draw=ncrose, line width=0.5pt},
+  lbl/.style={font=\scriptsize, text=ncink, inner sep=0pt, anchor=west},
+  lblb/.style={font=\scriptsize\bfseries, text=ncmaroon, inner sep=0pt, anchor=west},
+  fld/.style={draw=ncink, line width=0.3pt},
+}
+
+\newcommand{\ynbub}{\begin{tikzpicture}[baseline=-0.6ex,x=1mm,y=1mm]
+  \draw[bubble] (0,0) circle(1.6);\node[font=\tiny\bfseries,text=ncmaroon] at (0,0){Y};
+  \draw[bubble] (5.2,0) circle(1.6);\node[font=\tiny\bfseries,text=ncmaroon] at (5.2,0){N};
+\end{tikzpicture}}
+
+\newcounter{qz}
+\newcommand{\qrow}[2]{%
+  \stepcounter{qz}%
+  \ifodd\value{qz}\def\rbg{white}\else\def\rbg{nclight}\fi
+  \noindent\colorbox{\rbg}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][l]{%
+      \begin{minipage}[c]{7mm}\raggedright\numfont\bfseries\textcolor{ncmaroon}{#1}\end{minipage}%
+      \begin{minipage}[c]{\dimexpr\linewidth-2\fboxsep-7mm-14mm\relax}\qfont\textcolor{ncink}{#2}\end{minipage}%
+      \begin{minipage}[c]{14mm}\raggedleft\ynbub\end{minipage}%
+    }%
+  }\par\vspace{\rowgap}%
+}
+
+\newcommand{\qsection}[1]{%
+  \par\vspace{2pt}\noindent\colorbox{ncrose}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\bfseries\footnotesize\textcolor{white}{#1}}}%
+  \par\vspace{1.5pt}%
+}
+
+\newcommand{\pagedecor}{%
+ \begin{tikzpicture}[remember picture,overlay,x=1mm,y=-1mm,shift={(current page.north west)}]
+   \draw[ncmaroon,line width=1.1pt,rounded corners=2pt] (8,8) rectangle (202,289);
+   \fill[ncmaroon] (8,8) rectangle (34,11);    \fill[ncmaroon] (176,8) rectangle (202,11);
+   \fill[ncrose] (8,286) rectangle (34,289);   \fill[ncrose] (176,286) rectangle (202,289);
+   \IfFileExists{logo.png}
+     {\node at (21,20) {\includegraphics[width=13mm]{logo.png}};}
+     {\draw[ncmaroon,line width=0.6pt] (21,20) circle(6.6);
+      \node[text=ncmaroon,font=\tiny\bfseries] at (21,20) {NCACA};}
+   \node[text=ncmaroon,font=\bfseries\footnotesize] at (117,14)
+        {NATIONAL CONTEXT-AWARE COGNITIVE ASSESSMENT AFRICA};
+   \node[text=ncrose,font=\bfseries\scriptsize] at (117,20)
+        {Teacher Questionnaire};
+   \node[text=ncink,font=\scriptsize] at (117,25)
+        {Subject Teacher --- Page \thepage\ of~2};
+   \draw[ncmaroon,line width=0.5pt] (12,29)--(198,29);
+   \fill[ncrose] (12,283) rectangle (198,288);
+   \node[text=white,font=\bfseries\scriptsize] at (105,285.5)
+        {PLEASE DO NOT FOLD OR DAMAGE THIS SHEET};
+ \end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\pagedecor}
+
+\setlength{\columnsep}{8mm}
+\setlength{\columnseprule}{0.4pt}
+\renewcommand{\columnseprulecolor}{\color{ncgrid}}
+
+\begin{document}
+
+% ---- ID block -------------------------------------------------------
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (184,33);
+\draw[panel] (0,0) rectangle (104,33);
+\node[lblb,name=zec] at (3,6) {ZEC (School Code) :};
+\draw[fld] ([xshift=1.2mm]zec.base east) -- (101,0 |- zec.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]zec.base east) {{{SCHOOL_CODE}}};
+\node[lblb,name=osn] at (3,14) {OMR Sheet No.\ : \textcolor{black}{TQ\_2026\_}};
+\draw[fld] ([xshift=1.2mm]osn.base east) -- (101,0 |- osn.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]osn.base east) {{{OMR_SUFFIX}}};
+\node[lblb,name=x3] at (3,22) {Teacher Code :};
+\draw[fld] ([xshift=1.2mm]x3.base east) -- (101,0 |- x3.base east);
+\node[lblb] at (3,30) {Grade Level Taught :};
+\draw[bubble] (42,30) circle(\br); \node[lbl] at (44.5,30){Std 3};
+\draw[bubble] (62,30) circle(\br); \node[lbl] at (64.5,30){Std 7};
+\draw[bubble] (82,30) circle(\br); \node[lbl] at (84.5,30){Form 4};
+\draw[panel] (108,0) rectangle (184,33);
+\node[text=ncmaroon,font=\bfseries\scriptsize,align=center] at (146,6)
+      {USE ONLY BLACK OR BLUE BALL POINT PEN.};
+\node[text=ncmaroon,font=\bfseries\scriptsize,align=center] at (146,11)
+      {DO NOT USE INK / GEL PEN.};
+\draw[ncgrid,line width=0.3pt] (110,15)--(182,15);
+\node[anchor=west,text=ncink,font=\scriptsize] at (110,20)
+      {Answer each question by darkening YES or NO.};
+\node[anchor=west,text=ncink,font=\scriptsize] at (110,27) {Example :};
+\draw[fbubble] (129,27) circle(\br); \node[text=white,font=\tiny\bfseries] at (129,27){Y};
+\draw[bubble]  (134,27) circle(\br); \node[font=\tiny\bfseries,text=ncmaroon] at (134,27){N};
+\node[anchor=west,text=ncink,font=\scriptsize] at (137.5,27) {$\leftarrow$ Y = Yes, N = No};
+\end{tikzpicture}
+\end{center}
+\vspace{2mm}
+
+\setcounter{qz}{0}
+\begin{multicols}{2}
+
+\qsection{Professional Information And Teaching Experience}
+\qrow{1}{Is Kiswahili your mother tongue / home language?}
+\qrow{2}{Do you mainly teach Kiswahili or a language subject?}
+\qrow{3}{Do you mainly teach Mathematics?}
+\qrow{4}{Do you mainly teach Science?}
+\qrow{5}{Do you mainly teach Social Studies?}
+\qrow{6}{Do you mainly teach Islamic Studies or Arabic?}
+\qrow{7}{Do you have more than 5 years of teaching experience?}
+\qrow{8}{Do you hold a Diploma in Education or higher qualification?}
+\qrow{9}{Were you trained specifically to teach at the grade level you currently teach?}
+\qsection{Professional Development And Collaboration}
+\qrow{10}{Have you read the Zanzibar Education Policy / ZEST III?}
+\qrow{11}{Have you read the MoEVT National Curriculum Framework?}
+\qrow{12}{Have you participated in a professional development programme organised by ZIE in the last 12 months?}
+\qrow{13}{Have you participated in a professional development programme organised by MoEVT in the last 12 months?}
+\qrow{14}{Have you participated in individual or collaborative research in the last 12 months?}
+\qrow{15}{Have you participated in mentoring or peer observation activities in the last 12 months?}
+\qrow{16}{Do you work collaboratively with other teachers at your school?}
+\qrow{17}{Have you received ICT-related training in the last 12 months?}
+\qrow{18}{Do you have regular meetings with the head teacher to discuss student learning?}
+\qrow{19}{Have you been trained in gender-responsive teaching?}
+
+\columnbreak
+
+\qrow{20}{Have you been trained in inclusive education or supporting students with disabilities?}
+\qsection{Pedagogy And Assessment Practices}
+\qrow{21}{Do you feel confident using Competency-Based Assessment (CBA) in your class?}
+\qrow{22}{Do you use experiential / hands-on learning in your classroom?}
+\qrow{23}{Do you use arts-integrated learning (songs, drama, poetry, taarab) in your classroom?}
+\qrow{24}{Do you use sports-integrated learning in your classroom?}
+\qrow{25}{Do you use play-based or toy-based methods in your classroom?}
+\qrow{26}{Do you use oral tests to assess students?}
+\qrow{27}{Do you use written tests (long/short answer) to assess students?}
+\qrow{28}{Do you use multiple choice tests to assess students?}
+\qrow{29}{Do you use classroom observations to assess students?}
+\qrow{30}{Do you use home assignments to assess students?}
+\qrow{31}{Do you use student self-assessment in your class?}
+\qrow{32}{Do you use project work to assess students?}
+\qrow{33}{Do you use peer assessment in your class?}
+\qrow{34}{Do you use student portfolios to assess students?}
+\qrow{35}{Do you use lab activities to assess students?}
+\qrow{36}{Do you use ICT tools to assess students?}
+\qrow{37}{Do students regularly answer questions individually in your classroom?}
+\qrow{38}{Do students engage in discussions during your lessons?}
+\qrow{39}{Do students practice reading individually in your classroom?}
+
+\end{multicols}
+\newpage
+\setcounter{qz}{0}
+\begin{multicols}{2}
+
+\qrow{40}{Is student work displayed in your classroom?}
+\qrow{41}{Do students ask questions during lessons in your classroom?}
+\qrow{42}{Do you use self-prepared Teaching \& Learning Materials (TLM)?}
+\qrow{43}{Do you use resource books other than the textbook?}
+\qrow{44}{Do you use Maths, Language or Science teaching kits?}
+\qrow{45}{Do you give remedial support to struggling learners?}
+\qsection{School Environment And Resources}
+\qrow{46}{Do all students in your class have their own textbook?}
+\qrow{47}{Is lack of instructional materials negatively affecting your teaching?}
+\qrow{48}{Is work overload negatively affecting your teaching?}
+\qrow{49}{Is poor classroom infrastructure (seating, lighting, fans) negatively affecting teaching?}
+\qrow{50}{Is lack of clean drinking water negatively affecting teaching at your school?}
+\qrow{51}{Is lack of reliable electricity negatively affecting teaching at your school?}
+\qrow{52}{Is lack of adequate toilets negatively affecting teaching at your school?}
+\qrow{53}{Is parental support for student learning high at your school?}
+\qrow{54}{Is there a lack of teachers at your school?}
+\qrow{55}{Do you have adequate language, maths or science teaching kits?}
+\qrow{56}{Is large class size a challenge at your school?}
+\qrow{57}{Is student absenteeism a challenge at your school?}
+\qrow{58}{Is poor school infrastructure a challenge at your school?}
+\qrow{59}{Is lack of classroom discipline a challenge at your school?}
+
+\columnbreak
+
+\qrow{60}{Do you have access to a computer or tablet for lesson preparation?}
+\qsection{Social-Emotional Competence}
+\qrow{61}{Are you able to resolve conflicts among students in your class?}
+\qrow{62}{Do you believe that supporting students' social-emotional learning is part of your role as a teacher?}
+\qrow{63}{Do you share a good relationship with your fellow teachers?}
+\qrow{64}{Are you able to gauge how each student is feeling in your class?}
+\qrow{65}{Do you feel overwhelmed by your workload?}
+\qrow{66}{Do you experience stress in your workplace?}
+\qrow{67}{Does your job allow you to have sufficient time for your personal life?}
+\qrow{68}{Are you able to manage your personal emotions when interacting with students and peers?}
+\qrow{69}{Have you ever referred a student for mental health or psychosocial support?}
+\qsection{Job Satisfaction}
+\qrow{70}{If you could decide again, would you still choose to be a teacher?}
+\qrow{71}{Do you enjoy working at your current school?}
+\qrow{72}{Would you recommend your school as a good place to work?}
+\qrow{73}{Do you think the teaching profession is valued in Zanzibar society?}
+\qrow{74}{Overall, are you satisfied with your job?}
+\qsection{Community Support}
+\qrow{75}{Does your school receive support from the local Sheha or Ward Office?}
+\qrow{76}{Does your school receive support from women's groups (vikundi) or community organisations?}
+\qrow{77}{Does your school receive corporate or private sector support?}
+\qrow{78}{Does your school receive support from NGOs, mosque committees or faith-based organisations?}
+
+\end{multicols}
+
+
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (184,18);
+\foreach \i/\ttl in {0/{SIGNATURE OF OBSERVER},1/{SIGNATURE OF TEACHER},2/{SIGNATURE OF FIELD INVESTIGATOR}}{
+  \pgfmathsetmacro{\sx}{\i*61.5}
+  \draw[panel] (\sx,0) rectangle (\sx+61.5,18);
+  \fill[ncrose] (\sx,0) rectangle (\sx+61.5,5);
+  \node[text=white,font=\bfseries\scriptsize] at (\sx+30.75,2.5) {\ttl};
+  \node[lbl] at (\sx+2,9){Signature:}; \draw[fld] (\sx+16,9)--(\sx+59,9);
+  \node[lbl] at (\sx+2,14){Name:};      \draw[fld] (\sx+16,14)--(\sx+59,14);
+}
+\end{tikzpicture}
+\end{center}
+
+
+\end{document}

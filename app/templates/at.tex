@@ -1,0 +1,305 @@
+% =====================================================================
+%  NCACA — Achievement Test (AT) — OMR ANSWER SHEET
+%  Faithful TikZ reproduction (2 pages: answer sheet + instructions)
+%  Engine: pdfLaTeX
+%  Coordinate system: (0,0) = top-left, +x right, +y DOWN  (via y=-1mm)
+%  Units are millimetres.  All bubble / box sizes are defined once below
+%  so they can be tuned to match your ReportLab scanner tolerances.
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,top=8mm,bottom=8mm,left=8mm,right=8mm]{geometry}
+\usepackage{tikz}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{xifthen}
+\usetikzlibrary{calc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------------
+%  Palette
+% ---------------------------------------------------------------------
+\definecolor{ncmaroon}{HTML}{9B2F4C}   % deep rose / maroon  (titles, bubbles)
+\definecolor{ncrose}{HTML}{C56076}     % dusty rose          (section bars)
+\definecolor{nclight}{HTML}{F3E3E7}    % very light pink     (soft fills)
+\definecolor{ncink}{HTML}{2B2B2B}      % body text
+\definecolor{ncgrid}{HTML}{C9A9B2}     % faint grid lines
+
+% ---------------------------------------------------------------------
+%  Global sizes (tune here)
+% ---------------------------------------------------------------------
+\def\br{1.55}   % answer-bubble radius (mm)
+\def\ar{1.30}   % age-bubble radius
+\def\cs{2.4}    % checkbox side
+
+% ---------------------------------------------------------------------
+%  Styles
+% ---------------------------------------------------------------------
+\tikzset{
+  bubble/.style   ={draw=ncmaroon, line width=0.35pt},
+  fbubble/.style  ={draw=ncmaroon, fill=ncmaroon, line width=0.35pt},
+  cbox/.style     ={draw=ncink, line width=0.35pt},
+  panel/.style    ={draw=ncrose, line width=0.5pt},
+  gridln/.style   ={draw=ncgrid, line width=0.4pt},
+  hdrtxt/.style   ={font=\bfseries\scriptsize, text=white},
+  qnum/.style     ={font=\footnotesize\bfseries, text=ncmaroon},
+  letter/.style   ={font=\tiny\bfseries, text=ncmaroon},
+  lbl/.style      ={font=\tiny, text=ncink, inner sep=0pt, anchor=west},
+  lblb/.style     ={font=\tiny\bfseries, text=ncmaroon, inner sep=0pt, anchor=west},
+  fld/.style      ={draw=ncink, line width=0.3pt},
+}
+
+% ---------------------------------------------------------------------
+%  Helper macros
+% ---------------------------------------------------------------------
+% coloured bar with centred white title
+\newcommand{\tbar}[6]{% x1 y1 x2 y2 color "text"
+  \fill[#5] (#1,#2) rectangle (#3,#4);
+  \node[hdrtxt] at ({(#1+#3)/2},{(#2+#4)/2}) {#6};
+}
+% checkbox + label (x,y = box top-left)
+\newcommand{\cbl}[3]{% x y label
+  \draw[cbox] (#1,#2) rectangle ++(\cs,\cs);
+  \node[lbl] at (#1+\cs+1,#2+\cs/2) {#3};
+}
+% empty answer bubble
+\newcommand{\ob}[2]{\draw[bubble] (#1,#2) circle(\br);}
+% write-on field line
+\newcommand{\fline}[3]{\draw[fld] (#1,#3)--(#2,#3);}
+
+% four A/B/C/D bubbles, optionally one filled (used in the examples)
+\newcommand{\optbubbles}[1]{% #1 = filled letter or "-"
+  \begin{tikzpicture}[x=1mm,y=-1mm,baseline=0mm]
+   \foreach \l/\px in {A/0,B/8,C/16,D/24}{
+     \ifthenelse{\equal{\l}{#1}}
+       {\fill[ncmaroon] (\px,0) circle(2.0);
+        \node[text=white,font=\scriptsize\bfseries,anchor=base,yshift=-1.1mm] at (\px,0){\l};}
+       {\draw[bubble] (\px,0) circle(2.0);
+        \node[text=ncmaroon,font=\scriptsize\bfseries,anchor=base,yshift=-1.1mm] at (\px,0){\l};}
+   }
+  \end{tikzpicture}%
+}
+
+% shared page header (draw inside a y-down tikzpicture)
+\newcommand{\sheethead}{%
+  % Uses logo.png if present in the project; otherwise falls back to a
+  % simple drawn placeholder so the file always compiles.
+  \IfFileExists{logo.png}
+    {\node at (13,15) {\includegraphics[width=13mm]{logo.png}};}
+    {\draw[ncmaroon,line width=0.6pt] (13,15) circle(6.6);
+     \node[text=ncmaroon,font=\tiny\bfseries] at (13,15) {NCACA};}
+  \node[anchor=west,text=ncmaroon,font=\bfseries\footnotesize] at (24,9)
+        {NATIONAL CONTEXT-AWARE COGNITIVE ASSESSMENT AFRICA};
+  \node[anchor=west,text=ncrose,font=\bfseries\scriptsize] at (24,15)
+        {Achievement Test (AT)};
+  \node[anchor=west,text=ncink,font=\tiny] at (24,20) {OMR ANSWER SHEET};
+  \draw[ncmaroon,line width=0.5pt] (6,23)--(184,23);
+}
+
+% outer frame + corner accents
+\newcommand{\sheetframe}{%
+  \draw[ncmaroon,line width=1.1pt,rounded corners=2pt] (2,2) rectangle (188,275);
+  \foreach \cx/\cy in {2/2,188/2,2/275,188/275}{}
+  \fill[ncmaroon] (2,2) rectangle (26,5);      \fill[ncmaroon] (164,2) rectangle (188,5);
+  \fill[ncrose]  (2,272) rectangle (26,275);   \fill[ncrose]  (164,272) rectangle (188,275);
+}
+
+% =====================================================================
+\begin{document}
+
+% =====================================================================
+%  PAGE 1 — ANSWER SHEET
+% =====================================================================
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (190,277);
+\sheetframe
+\sheethead
+
+% ---------------- ID block --------------------------------------------
+% left box
+\draw[panel] (6,26) rectangle (110,52);
+\node[lblb,name=zec] at (9,31) {ZEC (School Code) :};
+\draw[fld] ([xshift=1.2mm]zec.base east) -- (107,0 |- zec.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]zec.base east) {{{SCHOOL_CODE}}};
+\node[lblb,name=bset] at (9,40) {BOOKLET SET :};
+\draw[fld] ([xshift=1.2mm]bset.base east) -- (55,0 |- bset.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]bset.base east) {{{SET_NO}}};
+\node[lblb,name=osn] at (57,40) {OMR SHEET NO.\ : \textcolor{black}{AT\_2026\_}};
+\draw[fld] ([xshift=1.2mm]osn.base east) -- (107,0 |- osn.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]osn.base east) {{{OMR_SUFFIX}}};
+\node[lblb,name=grd] at (9,49) {GRADE :};
+\draw[fld] ([xshift=1.2mm]grd.base east) -- (50,0 |- grd.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]grd.base east) {{{GRADE}}};
+\node[lblb,name=sid] at (53,49) {STUDENT ID :};
+\draw[fld] ([xshift=1.2mm]sid.base east) -- (107,0 |- sid.base east);
+% right box
+\draw[panel] (112,26) rectangle (184,52);
+\node[text=ncmaroon,font=\bfseries\tiny,align=center] at (148,31)
+      {USE ONLY BLACK OR BLUE BALL POINT PEN.};
+\node[text=ncmaroon,font=\bfseries\tiny,align=center] at (148,36)
+      {DO NOT USE INK / GEL PEN.};
+\draw[ncgrid,line width=0.3pt] (114,39)--(182,39);
+\node[anchor=west,text=ncink,font=\tiny] at (114,43)
+      {DARKEN the circle as per the example given below.};
+\node[anchor=west,text=ncink,font=\tiny] at (114,48.5) {Correct Method:};
+\foreach \l/\px in {A/150,B/156,C/162}{\ob{\px}{48.5}\node[letter] at (\px,48.5){\l};}
+\draw[fbubble] (168,48.5) circle(\br); \node[text=white,font=\tiny\bfseries] at (168,48.5){D};
+
+% ---------------- Three info panels -----------------------------------
+% Panel A : Personal information
+\draw[panel] (6,54) rectangle (98,94);
+\tbar{6}{54}{98}{59}{ncrose}{PERSONAL INFORMATION (Fill as applicable)}
+\node[lblb] at (9,63) {1. Gender (Tick \checkmark)};
+\cbl{9}{65.5}{Male} \cbl{27}{65.5}{Female} \cbl{48}{65.5}{Other}
+\node[lblb] at (9,73) {3. Language of Instruction};
+\cbl{9}{75.5}{Kiswahili} \cbl{35}{75.5}{English}
+\node[lblb] at (9,83) {4. Language of Assessment};
+\cbl{9}{85.5}{Kiswahili} \cbl{35}{85.5}{English}
+% Age sub-grid (right part of panel A)
+\node[lblb] at (69,63) {2. Age};
+\draw[cbox] (69,65.5) rectangle (81,71); \draw[cbox] (75,65.5)--(75,71);
+\foreach \yy/\d in {75/0,79/1,83/2}{\draw[bubble](72,\yy)circle(\ar);\node[letter]at(72,\yy){\d};}
+\foreach \yy/\lo/\hi in {75/0/5,79/1/6,83/2/7,87/3/8,91/4/9}{
+  \draw[bubble](76.6,\yy)circle(\ar);\node[letter]at(76.6,\yy){\lo};
+  \draw[bubble](79.5,\yy)circle(\ar);\node[letter]at(79.5,\yy){\hi};
+}
+
+% Panel B : Disability information
+\draw[panel] (100,54) rectangle (150,94);
+\tbar{100}{54}{150}{59}{ncrose}{DISABILITY INFORMATION}
+\node[lblb] at (103,63) {Person with disability?};
+\cbl{103}{65.5}{Yes} \cbl{124}{65.5}{No}
+\node[lblb] at (103,73) {If Yes, type (Tick \checkmark):};
+\cbl{103}{76}{CWSN} \cbl{122}{76}{LD} \cbl{134}{76}{VI} \cbl{143}{76}{HI}
+\cbl{103}{83}{S\&LD} \cbl{122}{83}{ID} \cbl{134}{83}{OthD}
+
+% Panel C : Optional subject
+\draw[panel] (152,54) rectangle (184,94);
+\tbar{152}{54}{184}{59}{ncrose}{OPTIONAL SUBJECT}
+\node[lblb] at (154,63) {FORM 4 ONLY (Tick \checkmark one)};
+\node[anchor=west,text=ncink,font=\tiny,inner sep=0] at (154,67.5)
+      {(Not applicable for Std 3 \& Std 7)};
+\cbl{154}{73}{Biology}
+\cbl{154}{80}{Computer Studies}
+
+% ---------------- Response record -------------------------------------
+\tbar{6}{97}{184}{102}{ncrose}{ACHIEVEMENT TEST RESPONSE RECORD (To be filled by Invigilator after the test)}
+% grid outer box + column headers + dividers
+\draw[panel] (6,102) rectangle (184,241);
+\fill[nclight] (6,102) rectangle (184,108);           % header row shade
+\foreach \k in {0,...,5}{\pgfmathsetmacro{\vx}{6+\k*35.6}\draw[gridln](\vx,102)--(\vx,241);}
+\draw[gridln] (6,108)--(184,108);
+\foreach \k in {0,...,4}{
+  \pgfmathsetmacro{\cx}{6+\k*35.6}
+  \node[qnum] at (\cx+4,105){Q};
+  \foreach \l/\bx in {A/12,B/19,C/26,D/33}{\node[letter] at (\cx+\bx,105){\l};}
+}
+% 60 questions : 5 columns of 12
+\foreach \q in {1,...,60}{
+  \pgfmathtruncatemacro{\col}{int((\q-1)/12)}
+  \pgfmathtruncatemacro{\rw}{mod(\q-1,12)}
+  \pgfmathsetmacro{\cx}{6+\col*35.6}
+  \pgfmathsetmacro{\cy}{114+\rw*10.5}
+  \node[qnum] at (\cx+4,\cy){\q};
+  \foreach \bx in {12,19,26,33}{\ob{\cx+\bx}{\cy}}
+}
+
+% ---------------- Signatures ------------------------------------------
+\foreach \i/\ttl in {0/{SIGNATURE OF OBSERVER},1/{SIGNATURE OF FIELD INVESTIGATOR},2/{SIGNATURE OF STUDENT}}{
+  \pgfmathsetmacro{\sx}{6+\i*59.3}
+  \draw[panel] (\sx,244) rectangle (\sx+59.3,262);
+  \tbar{\sx}{244}{\sx+59.3}{249}{ncrose}{\ttl}
+  \node[lbl] at (\sx+2,253){Signature:}; \fline{\sx+16}{\sx+57}{253.5}
+  \node[lbl] at (\sx+2,258){Name:};      \fline{\sx+16}{\sx+57}{258.5}
+}
+
+% ---------------- Footer ----------------------------------------------
+\tbar{6}{266}{184}{271}{ncrose}{PLEASE DO NOT FOLD OR DAMAGE THIS SHEET}
+
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% =====================================================================
+%  PAGE 2 — INSTRUCTIONS
+% =====================================================================
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (190,277);
+\sheetframe
+\sheethead
+
+\tbar{6}{27}{184}{33}{ncrose}{GENERAL INSTRUCTIONS (Read carefully)}
+
+\node[anchor=north west] at (8,36) {%
+\begin{minipage}{172mm}\footnotesize\color{ncink}
+\begin{enumerate}[leftmargin=5mm,itemsep=3pt,topsep=0pt]
+  \item The Field Investigator and Observer should build a rapport with the students before administration of the test.
+  \item To mark your answer, darken the circle of the option in the OMR Sheet against the question which according to you is the correct answer.
+  \item \textbf{\color{ncmaroon}Use only blue/black ball-point pen for darkening the circle in the OMR sheet.}
+  \item Each question has four options as `A', `B', `C' and `D'. Only one of them is correct answer.
+  \item Answer carefully on the OMR Sheet given to you as explained below:
+\end{enumerate}
+
+\vspace{2mm}
+% ---- Example box ----
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[panel] (0,0) rectangle (172,34);
+  \node[anchor=north west,text=ncmaroon,font=\bfseries\footnotesize] at (3,32){Example:};
+  \node[anchor=north west,text=ncmaroon,font=\bfseries\scriptsize] at (3,27)
+        {Q.\ Which one of the following is the largest number?};
+  \node[anchor=north west,font=\scriptsize,text=ncink] at (8,22){A.\ 273};
+  \node[anchor=north west,font=\scriptsize,text=ncink] at (8,18){B.\ 275};
+  \node[anchor=north west,font=\scriptsize,text=ncink] at (8,14){C.\ 257};
+  \node[anchor=north west,font=\scriptsize,text=ncink] at (8,10){D.\ 253};
+  \node[anchor=north west,font=\scriptsize,text=ncink] at (3,5.5)
+        {Option B is correct. Darken circle B as shown below:};
+\end{tikzpicture}
+
+\vspace{1mm}
+% correct-way bar
+\colorbox{ncrose}{\parbox[c][7mm]{170mm}{\centering\color{white}\bfseries\footnotesize Correct way of marking the answer}}\\[1mm]
+\hspace*{6mm}\optbubbles{B}
+
+\vspace{2mm}
+\begin{enumerate}[leftmargin=5mm,itemsep=3pt,topsep=0pt,start=6]
+  \item Do not overwrite/change the answer once marked in the OMR Sheet because it will be treated as wrong answer.
+  \item You may do calculation work/rough work in the test booklet itself.
+  \item If you still have any doubt, clarify it from Field Investigator/Observer.
+\end{enumerate}
+
+\vspace{1mm}
+% incorrect-way bar
+\colorbox{ncrose}{\parbox[c][7mm]{170mm}{\centering\color{white}\bfseries\footnotesize Incorrect way of marking the answer}}\\[1mm]
+\hspace*{6mm}{\large\color{ncmaroon}$\checkmark$\qquad\ding{55}\qquad$\blacksquare$\qquad$\otimes$}
+
+\vspace{3mm}
+\textbf{\color{ncmaroon}9. Disability Codes:}\\[1mm]
+\begin{minipage}[t]{86mm}\scriptsize\color{ncink}
+\textbf{\color{ncmaroon}CWSN} -- Children with Special Need\\
+\textbf{\color{ncmaroon}LD} -- Locomotor Disability\\
+\textbf{\color{ncmaroon}VI} -- Visual Impairment\\
+\textbf{\color{ncmaroon}HI} -- Hearing Impairment
+\end{minipage}\hfill
+\begin{minipage}[t]{86mm}\scriptsize\color{ncink}
+\textbf{\color{ncmaroon}S\&LD} -- Speech \& Language Disability\\
+\textbf{\color{ncmaroon}ID} -- Intellectual Disability\\
+\textbf{\color{ncmaroon}OthD} -- Other Disability
+\end{minipage}
+\end{minipage}
+};
+
+\tbar{6}{250}{184}{257}{ncmaroon}{THANK YOU}
+\tbar{6}{266}{184}{271}{ncrose}{PLEASE DO NOT FOLD OR DAMAGE THIS SHEET}
+
+\end{tikzpicture}
+\end{center}
+
+\end{document}

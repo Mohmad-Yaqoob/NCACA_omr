@@ -1,0 +1,259 @@
+% =====================================================================
+%  NCACA — School Questionnaire — OMR ANSWER SHEET
+%  2-page, two-column Yes/No questionnaire.  Compile TWICE (frame overlay).
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,top=34mm,bottom=18mm,left=13mm,right=13mm]{geometry}
+\usepackage{tikz}
+\usepackage{multicol}
+\usepackage{eso-pic}
+\usepackage{xifthen}
+\usetikzlibrary{calc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{2pt}
+
+\definecolor{ncmaroon}{HTML}{9B2F4C}
+\definecolor{ncrose}{HTML}{C56076}
+\definecolor{nclight}{HTML}{F3E3E7}
+\definecolor{ncink}{HTML}{2B2B2B}
+\definecolor{ncgrid}{HTML}{C9A9B2}
+
+\def\br{1.55}
+\def\cs{2.4}
+% ---- tunable per sheet ----
+\def\qfont{\footnotesize}       % question + text size
+\def\numfont{\footnotesize}   % question-number size
+\def\rowgap{1.7mm}     % vertical space after each row
+
+\tikzset{
+  bubble/.style={draw=ncmaroon, line width=0.35pt},
+  fbubble/.style={draw=ncmaroon, fill=ncmaroon, line width=0.35pt},
+  cbox/.style={draw=ncink, line width=0.35pt},
+  panel/.style={draw=ncrose, line width=0.5pt},
+  lbl/.style={font=\scriptsize, text=ncink, inner sep=0pt, anchor=west},
+  lblb/.style={font=\scriptsize\bfseries, text=ncmaroon, inner sep=0pt, anchor=west},
+  fld/.style={draw=ncink, line width=0.3pt},
+}
+
+\newcommand{\ynbub}{\begin{tikzpicture}[baseline=-0.6ex,x=1mm,y=1mm]
+  \draw[bubble] (0,0) circle(1.6);\node[font=\tiny\bfseries,text=ncmaroon] at (0,0){Y};
+  \draw[bubble] (5.2,0) circle(1.6);\node[font=\tiny\bfseries,text=ncmaroon] at (5.2,0){N};
+\end{tikzpicture}}
+
+\newcounter{qz}
+\newcommand{\qrow}[2]{%
+  \stepcounter{qz}%
+  \ifodd\value{qz}\def\rbg{white}\else\def\rbg{nclight}\fi
+  \noindent\colorbox{\rbg}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][l]{%
+      \begin{minipage}[c]{7mm}\raggedright\numfont\bfseries\textcolor{ncmaroon}{#1}\end{minipage}%
+      \begin{minipage}[c]{\dimexpr\linewidth-2\fboxsep-7mm-14mm\relax}\qfont\textcolor{ncink}{#2}\end{minipage}%
+      \begin{minipage}[c]{14mm}\raggedleft\ynbub\end{minipage}%
+    }%
+  }\par\vspace{\rowgap}%
+}
+
+\newcommand{\qsection}[1]{%
+  \par\vspace{2pt}\noindent\colorbox{ncrose}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\bfseries\footnotesize\textcolor{white}{#1}}}%
+  \par\vspace{1.5pt}%
+}
+
+\newcommand{\pagedecor}{%
+ \begin{tikzpicture}[remember picture,overlay,x=1mm,y=-1mm,shift={(current page.north west)}]
+   \draw[ncmaroon,line width=1.1pt,rounded corners=2pt] (8,8) rectangle (202,289);
+   \fill[ncmaroon] (8,8) rectangle (34,11);    \fill[ncmaroon] (176,8) rectangle (202,11);
+   \fill[ncrose] (8,286) rectangle (34,289);   \fill[ncrose] (176,286) rectangle (202,289);
+   \IfFileExists{logo.png}
+     {\node at (21,20) {\includegraphics[width=13mm]{logo.png}};}
+     {\draw[ncmaroon,line width=0.6pt] (21,20) circle(6.6);
+      \node[text=ncmaroon,font=\tiny\bfseries] at (21,20) {NCACA};}
+   \node[text=ncmaroon,font=\bfseries\footnotesize] at (117,14)
+        {NATIONAL CONTEXT-AWARE COGNITIVE ASSESSMENT AFRICA};
+   \node[text=ncrose,font=\bfseries\scriptsize] at (117,20)
+        {School Questionnaire};
+   \node[text=ncink,font=\scriptsize] at (117,25)
+        {Head Teacher --- Page \thepage\ of~2};
+   \draw[ncmaroon,line width=0.5pt] (12,29)--(198,29);
+   \fill[ncrose] (12,283) rectangle (198,288);
+   \node[text=white,font=\bfseries\scriptsize] at (105,285.5)
+        {PLEASE DO NOT FOLD OR DAMAGE THIS SHEET};
+ \end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\pagedecor}
+
+\setlength{\columnsep}{8mm}
+\setlength{\columnseprule}{0.4pt}
+\renewcommand{\columnseprulecolor}{\color{ncgrid}}
+
+\begin{document}
+
+% ---- ID block -------------------------------------------------------
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (184,33);
+\draw[panel] (0,0) rectangle (104,33);
+\node[lblb,name=zec] at (3,6) {ZEC (School Code) :};
+\draw[fld] ([xshift=1.2mm]zec.base east) -- (101,0 |- zec.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]zec.base east) {{{SCHOOL_CODE}}};
+\node[lblb,name=osn] at (3,14) {OMR Sheet No.\ : \textcolor{black}{SQ\_2026\_}};
+\draw[fld] ([xshift=1.2mm]osn.base east) -- (101,0 |- osn.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]osn.base east) {{{OMR_SUFFIX}}};
+\node[lblb,name=x3] at (3,22) {School Name :};
+\draw[fld] ([xshift=1.2mm]x3.base east) -- (101,0 |- x3.base east);
+\node[lblb] at (3,30) {School Type :};
+\draw[bubble] (28,30) circle(\br); \node[lbl] at (30.5,30){Government};
+\draw[bubble] (58,30) circle(\br); \node[lbl] at (60.5,30){Private};
+\draw[panel] (108,0) rectangle (184,33);
+\node[text=ncmaroon,font=\bfseries\scriptsize,align=center] at (146,6)
+      {USE ONLY BLACK OR BLUE BALL POINT PEN.};
+\node[text=ncmaroon,font=\bfseries\scriptsize,align=center] at (146,11)
+      {DO NOT USE INK / GEL PEN.};
+\draw[ncgrid,line width=0.3pt] (110,15)--(182,15);
+\node[anchor=west,text=ncink,font=\scriptsize] at (110,20)
+      {Answer each question by darkening YES or NO.};
+\node[anchor=west,text=ncink,font=\scriptsize] at (110,27) {Example :};
+\draw[fbubble] (129,27) circle(\br); \node[text=white,font=\tiny\bfseries] at (129,27){Y};
+\draw[bubble]  (134,27) circle(\br); \node[font=\tiny\bfseries,text=ncmaroon] at (134,27){N};
+\node[anchor=west,text=ncink,font=\scriptsize] at (137.5,27) {$\leftarrow$ Y = Yes, N = No};
+\end{tikzpicture}
+\end{center}
+\vspace{2mm}
+
+\setcounter{qz}{0}
+\begin{multicols}{2}
+
+\qsection{School Leadership And Policy Implementation}
+\qrow{1}{Has the head teacher read the Zanzibar Education Policy / ZEST III?}
+\qrow{2}{Has the head teacher read the MoEVT National Curriculum Framework?}
+\qrow{3}{Is the school implementing the MoEVT Continuous Assessment (CBA) framework?}
+\qrow{4}{Has the school shared the Zanzibar Education Policy with the School Management Committee (SMC)?}
+\qrow{5}{Does the school delegate responsibilities to a middle leadership team?}
+\qrow{6}{Does the school have an Anti-Bullying Policy?}
+\qrow{7}{Does the school have a Student Behaviour / Discipline Policy?}
+\qrow{8}{Does the school have a Sexual Harassment Prevention Policy?}
+\qrow{9}{Does the school have a Child Protection Policy aligned with the Zanzibar Children Act 2011?}
+\qrow{10}{Does the school have a functioning School Management Committee (SMC)?}
+\qrow{11}{Does the school have an Admission Policy?}
+\qrow{12}{Does the school have an Attendance Policy?}
+\qsection{Training And Professional Development}
+\qrow{13}{Has the school organised teacher training on Stress Management in the past 2 years?}
+\qrow{14}{Has the school organised teacher training on Emotional Intelligence / Managing Emotions in the past 2 years?}
+\qrow{15}{Has the school organised teacher training on Mental Health Awareness in the past 2 years?}
+\qrow{16}{Has the school organised teacher training on Classroom Behaviour Management in the past 2 years?}
+\qrow{17}{Has the school organised teacher training on Understanding Adolescent Behaviour in the past 2 years?}
+\qrow{18}{Has the school organised parent sessions on understanding and managing children's behaviour?}
+\qrow{19}{Does the school offer regular Professional Development sessions to teaching staff?}
+\qrow{20}{Do teachers at this school engage in peer observations or peer learning?}
+
+\columnbreak
+
+\qsection{Teaching And Assessment Practices}
+\qrow{21}{Does the school use oral tests as part of student assessment?}
+\qrow{22}{Does the school use written tests (long/short answer) as part of student assessment?}
+\qrow{23}{Does the school use multiple choice tests as part of student assessment?}
+\qrow{24}{Does the school use classroom observations as part of student assessment?}
+\qrow{25}{Does the school use home assignments as part of student assessment?}
+\qrow{26}{Does the school use student self-assessment?}
+\qrow{27}{Does the school use project work as part of student assessment?}
+\qrow{28}{Does the school use peer assessment?}
+\qrow{29}{Does the school use student portfolios?}
+\qrow{30}{Does the school use lab activities as part of student assessment?}
+\qrow{31}{Does the school use ICT tools as part of student assessment?}
+\qrow{32}{Do teachers prepare and maintain weekly lesson plans?}
+\qrow{33}{Do teachers prepare and maintain monthly lesson plans?}
+\qrow{34}{Do teachers prepare and maintain a teacher diary?}
+\qsection{Learning Resources}
+\qrow{35}{Does the school library have more than 500 books?}
+\qrow{36}{Do students have access to computers or tablets in the school?}
+\qrow{37}{Does the school have adequate textbooks for all students?}
+\qrow{38}{Does the school have adequate audio-visual resources for teaching?}
+\qrow{39}{Does the school have adequate library resources relevant to subjects taught?}
+\qsection{Parental And Community Engagement}
+\qrow{40}{Has the school informed parents about school activities this year?}
+\qrow{41}{Do teachers maintain regular written communication with parents/guardians?}
+
+\end{multicols}
+\newpage
+\setcounter{qz}{0}
+\begin{multicols}{2}
+
+\qrow{42}{Is there a practice of regular teacher-parent interaction at this school?}
+\qrow{43}{Is there a practice of school-community interaction at this school?}
+\qrow{44}{Does the school discuss its vision with community members and stakeholders?}
+\qrow{45}{Is parental support for student achievement high at this school?}
+\qsection{School Monitoring}
+\qrow{46}{Has the school been visited by a District Education Officer more than once this year?}
+\qrow{47}{Has the school been visited by a Regional Education Officer this year?}
+\qrow{48}{Has the school received an inspection report from visiting officials?}
+\qrow{49}{Does school leadership observe teachers in classrooms at least once per year?}
+\qrow{50}{Does the school receive support from the local Sheha or Ward Office?}
+\qsection{Student Development And Support Systems}
+\qrow{51}{Does the school conduct regular health, safety and security audits?}
+\qrow{52}{Does the school offer career guidance to Form 4 students?}
+\qrow{53}{Does the school offer remedial or extra classes for struggling students?}
+\qrow{54}{Does the school offer special accommodation for students with disabilities?}
+\qrow{55}{Does the school have a student counsellor or designated welfare teacher?}
+\qrow{56}{Does the school have a teacher trained to support students with special needs?}
+\qrow{57}{Does the school offer vocational programmes for Form 4 students?}
+\qrow{58}{Does the school organise Science exhibitions or STEM fairs?}
+\qrow{59}{Does the school organise arts or cultural activities (e.g. taarab, ngoma, drama)?}
+\qrow{60}{Does the school organise sports activities?}
+\qrow{61}{Does the school organise cultural activities?}
+\qrow{62}{Does the school organise school fairs or community showcases?}
+\qrow{63}{Does the school organise reading clubs or literary activities?}
+
+\columnbreak
+
+\qrow{64}{Do more than 50\% of Form 4 students continue to Form 5 or 6 after CSEE?}
+\qrow{65}{Do less than 50\% of Form 4 students drop out to work after CSEE?}
+\qsection{School Infrastructure And Facilities}
+\qrow{66}{Does the school have a canteen or meal service for students?}
+\qrow{67}{Does the school have a medical room or first aid facility?}
+\qrow{68}{Does the school have a functional science laboratory? (Form 4)}
+\qrow{69}{Do teachers have access to computers in the school?}
+\qrow{70}{Do teachers have internet access at school?}
+\qrow{71}{Does the school have trained ICT personnel?}
+\qrow{72}{Does the school have a playground or sports facility?}
+\qrow{73}{Does the school have adequate number of teaching staff?}
+\qrow{74}{Does the school have reliable internet connectivity?}
+\qrow{75}{Does the school building need significant repair?}
+\qrow{76}{Is there a lack of clean drinking water at school?}
+\qrow{77}{Is there a lack of reliable electricity at school?}
+\qrow{78}{Is there a lack of adequate separate toilet facilities for boys and girls?}
+\qrow{79}{Is there a lack of handwashing facilities at school?}
+\qrow{80}{Is there a lack of adequate classroom space?}
+\qsection{School Environment}
+\qrow{81}{Has the school dealt with incidents of bullying this year?}
+\qrow{82}{Do students feel safe in this school?}
+\qrow{83}{Are teachers highly satisfied with their work at this school?}
+\qrow{84}{Are teachers' expectations for student achievement high at this school?}
+\qrow{85}{Is student absenteeism a serious problem at this school?}
+\qrow{86}{Is teacher absenteeism a serious problem at this school?}
+\qrow{87}{Is there a practice of regular teacher-student interaction at this school?}
+
+\end{multicols}
+
+
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (184,18);
+\foreach \i/\ttl in {0/{SIGNATURE OF OBSERVER},1/{SIGNATURE OF HEAD TEACHER},2/{SIGNATURE OF FIELD INVESTIGATOR}}{
+  \pgfmathsetmacro{\sx}{\i*61.5}
+  \draw[panel] (\sx,0) rectangle (\sx+61.5,18);
+  \fill[ncrose] (\sx,0) rectangle (\sx+61.5,5);
+  \node[text=white,font=\bfseries\scriptsize] at (\sx+30.75,2.5) {\ttl};
+  \node[lbl] at (\sx+2,9){Signature:}; \draw[fld] (\sx+16,9)--(\sx+59,9);
+  \node[lbl] at (\sx+2,14){Name:};      \draw[fld] (\sx+16,14)--(\sx+59,14);
+}
+\end{tikzpicture}
+\end{center}
+
+
+\end{document}

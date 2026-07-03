@@ -1,0 +1,253 @@
+% =====================================================================
+%  NCACA — Pupil Questionnaire --- Standard 3 — OMR ANSWER SHEET
+%  2-page, two-column Yes/No questionnaire.  Compile TWICE (frame overlay).
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,top=34mm,bottom=18mm,left=13mm,right=13mm]{geometry}
+\usepackage{tikz}
+\usepackage{multicol}
+\usepackage{eso-pic}
+\usepackage{xifthen}
+\usetikzlibrary{calc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{2pt}
+
+\definecolor{ncmaroon}{HTML}{9B2F4C}
+\definecolor{ncrose}{HTML}{C56076}
+\definecolor{nclight}{HTML}{F3E3E7}
+\definecolor{ncink}{HTML}{2B2B2B}
+\definecolor{ncgrid}{HTML}{C9A9B2}
+
+\def\br{1.55}
+\def\cs{2.4}
+% ---- tunable per sheet ----
+\def\qfont{\footnotesize}       % question + text size
+\def\numfont{\footnotesize}   % question-number size
+\def\rowgap{4.0mm}     % vertical space after each row
+
+\tikzset{
+  bubble/.style={draw=ncmaroon, line width=0.35pt},
+  fbubble/.style={draw=ncmaroon, fill=ncmaroon, line width=0.35pt},
+  cbox/.style={draw=ncink, line width=0.35pt},
+  panel/.style={draw=ncrose, line width=0.5pt},
+  lbl/.style={font=\scriptsize, text=ncink, inner sep=0pt, anchor=west},
+  lblb/.style={font=\scriptsize\bfseries, text=ncmaroon, inner sep=0pt, anchor=west},
+  fld/.style={draw=ncink, line width=0.3pt},
+}
+
+\newcommand{\ynbub}{\begin{tikzpicture}[baseline=-0.6ex,x=1mm,y=1mm]
+  \draw[bubble] (0,0) circle(1.6);\node[font=\tiny\bfseries,text=ncmaroon] at (0,0){Y};
+  \draw[bubble] (5.2,0) circle(1.6);\node[font=\tiny\bfseries,text=ncmaroon] at (5.2,0){N};
+\end{tikzpicture}}
+
+\newcounter{qz}
+\newcommand{\qrow}[2]{%
+  \stepcounter{qz}%
+  \ifodd\value{qz}\def\rbg{white}\else\def\rbg{nclight}\fi
+  \noindent\colorbox{\rbg}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][l]{%
+      \begin{minipage}[c]{7mm}\raggedright\numfont\bfseries\textcolor{ncmaroon}{#1}\end{minipage}%
+      \begin{minipage}[c]{\dimexpr\linewidth-2\fboxsep-7mm-14mm\relax}\qfont\textcolor{ncink}{#2}\end{minipage}%
+      \begin{minipage}[c]{14mm}\raggedleft\ynbub\end{minipage}%
+    }%
+  }\par\vspace{\rowgap}%
+}
+
+\newcommand{\qsection}[1]{%
+  \par\vspace{2pt}\noindent\colorbox{ncrose}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\bfseries\footnotesize\textcolor{white}{#1}}}%
+  \par\vspace{1.5pt}%
+}
+
+\newcommand{\pagedecor}{%
+ \begin{tikzpicture}[remember picture,overlay,x=1mm,y=-1mm,shift={(current page.north west)}]
+   \draw[ncmaroon,line width=1.1pt,rounded corners=2pt] (8,8) rectangle (202,289);
+   \fill[ncmaroon] (8,8) rectangle (34,11);    \fill[ncmaroon] (176,8) rectangle (202,11);
+   \fill[ncrose] (8,286) rectangle (34,289);   \fill[ncrose] (176,286) rectangle (202,289);
+   \IfFileExists{logo.png}
+     {\node at (21,20) {\includegraphics[width=13mm]{logo.png}};}
+     {\draw[ncmaroon,line width=0.6pt] (21,20) circle(6.6);
+      \node[text=ncmaroon,font=\tiny\bfseries] at (21,20) {NCACA};}
+   \node[text=ncmaroon,font=\bfseries\footnotesize] at (117,14)
+        {NATIONAL CONTEXT-AWARE COGNITIVE ASSESSMENT AFRICA};
+   \node[text=ncrose,font=\bfseries\scriptsize] at (117,20)
+        {Pupil Questionnaire --- Standard 3};
+   \node[text=ncink,font=\scriptsize] at (117,25)
+        {Standard 3 Pupil --- Page \thepage\ of~2};
+   \draw[ncmaroon,line width=0.5pt] (12,29)--(198,29);
+   \fill[ncrose] (12,283) rectangle (198,288);
+   \node[text=white,font=\bfseries\scriptsize] at (105,285.5)
+        {PLEASE DO NOT FOLD OR DAMAGE THIS SHEET};
+ \end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\pagedecor}
+
+\setlength{\columnsep}{8mm}
+\setlength{\columnseprule}{0.4pt}
+\renewcommand{\columnseprulecolor}{\color{ncgrid}}
+
+\begin{document}
+
+% ---- ID block -------------------------------------------------------
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (184,33);
+\draw[panel] (0,0) rectangle (104,33);
+\node[lblb,name=zec] at (3,6) {ZEC (School Code) :};
+\draw[fld] ([xshift=1.2mm]zec.base east) -- (101,0 |- zec.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]zec.base east) {{{SCHOOL_CODE}}};
+\node[lblb,name=osn] at (3,14) {OMR Sheet No.\ : \textcolor{black}{PQG3\_2026\_}};
+\draw[fld] ([xshift=1.2mm]osn.base east) -- (101,0 |- osn.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]osn.base east) {{{OMR_SUFFIX}}};
+\node[lblb,name=x3] at (3,22) {Grade :};
+\draw[fld] ([xshift=1.2mm]x3.base east) -- (44,0 |- x3.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]x3.base east) {{{GRADE}}};
+\node[lblb,name=x4] at (49,22) {Student ID :};
+\draw[fld] ([xshift=1.2mm]x4.base east) -- (101,0 |- x4.base east);
+\node[lblb] at (3,30) {Gender :};
+\draw[bubble] (24,30) circle(\br); \node[font=\tiny\bfseries,text=ncmaroon] at (24,30){M};
+\node[lbl] at (26.5,30){Male};
+\draw[bubble] (46,30) circle(\br); \node[font=\tiny\bfseries,text=ncmaroon] at (46,30){F};
+\node[lbl] at (48.5,30){Female};
+\draw[bubble] (70,30) circle(\br); \node[font=\tiny\bfseries,text=ncmaroon] at (70,30){O};
+\node[lbl] at (72.5,30){Other};
+\draw[panel] (108,0) rectangle (184,33);
+\node[text=ncmaroon,font=\bfseries\scriptsize,align=center] at (146,6)
+      {USE ONLY BLACK OR BLUE BALL POINT PEN.};
+\node[text=ncmaroon,font=\bfseries\scriptsize,align=center] at (146,11)
+      {DO NOT USE INK / GEL PEN.};
+\draw[ncgrid,line width=0.3pt] (110,15)--(182,15);
+\node[anchor=west,text=ncink,font=\scriptsize] at (110,20)
+      {Answer each question by darkening YES or NO.};
+\node[anchor=west,text=ncink,font=\scriptsize] at (110,27) {Example :};
+\draw[fbubble] (129,27) circle(\br); \node[text=white,font=\tiny\bfseries] at (129,27){Y};
+\draw[bubble]  (134,27) circle(\br); \node[font=\tiny\bfseries,text=ncmaroon] at (134,27){N};
+\node[anchor=west,text=ncink,font=\scriptsize] at (137.5,27) {$\leftarrow$ Y = Yes, N = No};
+\end{tikzpicture}
+\end{center}
+\vspace{2mm}
+
+\setcounter{qz}{0}
+\begin{multicols}{2}
+
+\qsection{Family Background And Demographics}
+\qrow{1}{Did you try your best on the test today?}
+\qrow{2}{Is your mother unable to read?}
+\qrow{3}{Has your mother completed secondary school or higher?}
+\qrow{4}{Does your mother have a paid job?}
+\qrow{5}{Is your father unable to read?}
+\qrow{6}{Has your father completed secondary school or higher?}
+\qrow{7}{Does your father have a paid job?}
+\qrow{8}{Do you have more than 5 brothers and sisters?}
+\qrow{9}{Do you walk to school?}
+\qrow{10}{Do you eat breakfast before coming to school?}
+\qsection{Access To Digital Device}
+\qrow{11}{Do you have a smartphone at home for learning?}
+\qrow{12}{Do you have a laptop, desktop computer or tablet at home for learning?}
+\qrow{13}{Do you use any digital device at home?}
+\qrow{14}{Does your home have internet access?}
+\qsection{Learning Preferences And Interests}
+\qrow{15}{Were you absent from school for more than 10 days in a row this term?}
+\qrow{16}{Do you like doing arts and crafts?}
+\qrow{17}{Do you enjoy cooking or helping with household chores?}
+\qrow{18}{Do you like games and sport?}
+
+\columnbreak
+
+\qrow{19}{Do you exercise regularly?}
+\qrow{20}{Do you like spending time with your family?}
+\qrow{21}{Do you like spending time on a phone, tablet or computer?}
+\qrow{22}{Do you help other people?}
+\qrow{23}{Do you like reading?}
+\qrow{24}{Do you like learning new things?}
+\qrow{25}{Do you like Kiswahili lessons?}
+\qrow{26}{Do you like Mathematics lessons?}
+\qrow{27}{Do you like Science lessons?}
+\qrow{28}{Do you like Art Education lessons?}
+\qrow{29}{Do you like Physical Education lessons?}
+\qrow{30}{Do you like Islamic Studies or Arabic lessons?}
+\qrow{31}{Do you like group discussion lessons?}
+\qrow{32}{Do you like textbook-based lessons?}
+\qsection{Learning Resources And Home Environment}
+\qrow{33}{Do you have more than 10 books at home (not school books)?}
+\qrow{34}{Do you have a quiet place to study at home?}
+\qrow{35}{Does your home have electricity?}
+\qrow{36}{Does your home have clean drinking water?}
+\qrow{37}{Does your home have a working toilet?}
+
+\end{multicols}
+\newpage
+\setcounter{qz}{0}
+\begin{multicols}{2}
+
+\qrow{38}{Is the language spoken at home the same as the language your teacher uses in class?}
+\qrow{39}{Can you get help with your studies at home whenever you need it?}
+\qsection{School Environment}
+\qrow{40}{Have you been bullied at school this term?}
+\qrow{41}{Have classmates left you out of group activities?}
+\qrow{42}{Have classmates made fun of you?}
+\qrow{43}{Has a classmate threatened you?}
+\qrow{44}{Has a classmate hit or pushed you?}
+\qrow{45}{Do you like coming to school?}
+\qrow{46}{Do you feel safe at school?}
+\qsection{School Accessibility And Facilities}
+\qrow{47}{Did you attend any pre-school or madrasa early learning before Grade 1?}
+\qrow{48}{Is it difficult for you to travel to school?}
+\qrow{49}{Do you usually understand what your teacher explains in class?}
+\qrow{50}{Does your teacher help you at school when you need it?}
+\qrow{51}{Does your school have separate toilets for boys and girls?}
+\qrow{52}{Does your school have adequate sports facilities for all students?}
+\qrow{53}{Are meals served at your school?}
+\qrow{54}{Do your classroom have working lights?}
+\qrow{55}{Is there clean drinking water available at your school?}
+\qrow{56}{Is there enough space for all students in your classroom?}
+
+\columnbreak
+
+\qsection{Teaching And Learning Methods}
+\qrow{57}{Does your teacher encourage you to check your own work (self-assessment)?}
+\qrow{58}{Does your teacher encourage you to check a classmate's work (peer-assessment)?}
+\qrow{59}{Does your teacher use project-based activities in lessons?}
+\qrow{60}{Does your teacher use group discussions in lessons?}
+\qrow{61}{Does your teacher use the textbook in most lessons?}
+\qrow{62}{Does your teacher mostly use lecture (talking) in lessons?}
+\qsection{Mental Health And Social Well Being}
+\qrow{63}{Do you sometimes feel like you have too much to do and cannot keep up?}
+\qrow{64}{Do you enjoy spending time with your family?}
+\qrow{65}{Do you enjoy spending time with your friends at school and at home?}
+\qrow{66}{Do you sometimes feel sad or unhappy?}
+\qrow{67}{Is it easy for you to talk to someone when you feel stressed or upset?}
+\qrow{68}{Do you sometimes feel worried or stressed about schoolwork?}
+\qrow{69}{Have you ever not wanted to come to school because of how you felt inside?}
+\qsection{Inclusive Education And CWSN Support}
+\qrow{70}{Do you have access to special learning materials at school (e.g. Braille, large print)?}
+\qrow{71}{Do you have access to assistive devices (hearing aid, ramp, mobility aid)?}
+\qrow{72}{Do your teachers support you when you need extra help?}
+\qrow{73}{Do your friends help you with your learning at school?}
+\qrow{74}{Does your family support your learning at home?}
+
+\end{multicols}
+
+
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\useasboundingbox (0,0) rectangle (184,18);
+\foreach \i/\ttl in {0/{SIGNATURE OF OBSERVER},1/{SIGNATURE OF STUDENT},2/{SIGNATURE OF FIELD INVESTIGATOR}}{
+  \pgfmathsetmacro{\sx}{\i*61.5}
+  \draw[panel] (\sx,0) rectangle (\sx+61.5,18);
+  \fill[ncrose] (\sx,0) rectangle (\sx+61.5,5);
+  \node[text=white,font=\bfseries\scriptsize] at (\sx+30.75,2.5) {\ttl};
+  \node[lbl] at (\sx+2,9){Signature:}; \draw[fld] (\sx+16,9)--(\sx+59,9);
+  \node[lbl] at (\sx+2,14){Name:};      \draw[fld] (\sx+16,14)--(\sx+59,14);
+}
+\end{tikzpicture}
+\end{center}
+
+
+\end{document}
