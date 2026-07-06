@@ -9,13 +9,13 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 import db
 from config import (
     PAPER_CONFIGS,
-    PQ_GRADE_MAP,
+    GRADE_MAP,
+    SCHOOLS,
     FIXED_TEMPLATES,
     PLACEHOLDERS,
     NUM_BOOKLET_SETS,
@@ -56,8 +56,10 @@ def _load_template(filename: str) -> str:
 def render_template(
     latex_template: str,
     school_code: str,
+    school_name: str,
     grade,
     omr_no: str,
+    omr_prefix: str,
     omr_suffix: str,
     set_no: int,
 ) -> str:
@@ -69,8 +71,10 @@ def render_template(
     exam/survey."""
     tex = latex_template
     tex = tex.replace(PLACEHOLDERS["school_code"], _latex_escape(school_code))
+    tex = tex.replace(PLACEHOLDERS["school_name"], _latex_escape(school_name))
     tex = tex.replace(PLACEHOLDERS["grade"], _latex_escape(grade))
     tex = tex.replace(PLACEHOLDERS["omr_no"], _latex_escape(omr_no))
+    tex = tex.replace(PLACEHOLDERS["omr_prefix"], _latex_escape(omr_prefix))
     tex = tex.replace(PLACEHOLDERS["omr_suffix"], _latex_escape(omr_suffix))
     tex = tex.replace(PLACEHOLDERS["set_no"], _latex_escape(set_no))
     return tex
@@ -123,14 +127,26 @@ def compile_latex_to_pdf(tex_source: str, output_dir: str, filename_stem: str) -
 # Paper-type / grade resolution
 # --------------------------------------------------------------------------
 
-def _resolve_pq_variant(grade):
+def _resolve_grade(grade, paper_type):
     key = str(grade).strip().upper()
-    if key not in PQ_GRADE_MAP:
+    if key not in GRADE_MAP:
         raise ValueError(
-            f"Unknown grade '{grade}' for PQ. Expected one of: "
-            f"{sorted(set(v['display'] for v in PQ_GRADE_MAP.values()))}"
+            f"Unknown grade '{grade}' for {paper_type}. Expected one of: "
+            f"{sorted(set(v['display'] for v in GRADE_MAP.values()))}"
         )
-    return PQ_GRADE_MAP[key]
+    return GRADE_MAP[key]
+
+
+def _resolve_school(school_code):
+    """Normalizes a school code ('0326', 's0326', ...) and returns
+    (code, name) from the SCHOOLS registry."""
+    code = str(school_code).strip().upper().removeprefix("S")
+    if code not in SCHOOLS:
+        raise ValueError(
+            f"Unknown school code '{school_code}'. Known codes: "
+            f"{sorted(SCHOOLS)}. Add new schools to SCHOOLS in config.py."
+        )
+    return code, SCHOOLS[code]
 
 
 @dataclass
@@ -156,40 +172,50 @@ def generate_booklets(
     """
     paper_type: one of "PQ", "TQ", "SQ", "AT"
     latex_template: optional override; if omitted, the correct built-in
-                     template is loaded automatically (for PQ, based on grade).
+                     template is loaded automatically (for PQ/AT, based on grade).
+    year: accepted for backward compatibility; the sheet number format
+          (S0326-F4-AT-0001) no longer includes a year.
     """
-    year = year or datetime.now().year
+    school_code, school_name = _resolve_school(school_code)
 
     if paper_type == "PQ":
-        variant = _resolve_pq_variant(grade)
-        code = variant["code"]
+        variant = _resolve_grade(grade, paper_type)
+        grade = variant["display"]
+        prefix = f"S{school_code}-{variant['token']}-PQ"
         template_text = latex_template or _load_template(variant["template"])
     elif paper_type in FIXED_TEMPLATES:
-        code = PAPER_CONFIGS[paper_type]["code"]
         template_text = latex_template or _load_template(FIXED_TEMPLATES[paper_type])
+        if paper_type == "AT":
+            variant = _resolve_grade(grade, paper_type)
+            grade = variant["display"]
+            prefix = f"S{school_code}-{variant['token']}-AT"
+        else:
+            # TQ/SQ sheet numbers carry no grade part.
+            prefix = f"S{school_code}-{paper_type}"
     else:
         raise ValueError(f"Unknown paper_type '{paper_type}'")
 
     width = PAPER_CONFIGS[paper_type]["width"]
     output_dir = os.path.join(OUTPUT_DIR, paper_type)
 
-    # Sequence is keyed by the actual printed prefix (e.g. PQG3, PQG7, PQF4,
-    # TQ, SQ, AT) so each visually-distinct series numbers independently
-    # from 1, rather than PQ's three grade variants sharing one sequence.
-    start, end = db.reserve_omr_block(code, year, no_of_students)
+    # Sequence is keyed by the actual printed prefix (e.g. S0326-F4-AT,
+    # S0326-TQ) so each school/grade/paper series numbers independently
+    # from 1 (S0326-F4-AT-0001, S1119-F4-AT-0001, ...). The printed number
+    # carries no year, so the counter's year key is pinned to 0 — sequences
+    # must never reset, or numbers would repeat.
+    start, end = db.reserve_omr_block(prefix, 0, no_of_students)
 
     results = []
     for offset, number in enumerate(range(start, end + 1)):
-        omr_no = f"{code}_{year}_{number:0{width}d}"
         omr_suffix = f"{number:0{width}d}"
+        omr_no = f"{prefix}-{omr_suffix}"
         set_no = (offset % NUM_BOOKLET_SETS) + 1
 
         tex = render_template(
-            template_text, school_code, grade, omr_no, omr_suffix, set_no
+            template_text, school_code, school_name, grade,
+            omr_no, f"{prefix}-", omr_suffix, set_no,
         )
-        grade_part = f"_{grade}" if grade is not None else ""
-        stem = f"{paper_type}_{school_code}{grade_part}_{omr_no}"
-        pdf_path = compile_latex_to_pdf(tex, output_dir, stem)
+        pdf_path = compile_latex_to_pdf(tex, output_dir, omr_no)
 
         log_entry = db.log_generated_omr(
             paper_type, school_code, grade, omr_no, set_no, os.path.basename(pdf_path)

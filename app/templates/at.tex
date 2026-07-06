@@ -67,6 +67,11 @@
   \draw[cbox] (#1,#2) rectangle ++(\cs,\cs);
   \node[lbl] at (#1+\cs+1,#2+\cs/2) {#3};
 }
+% fill-in bubble + label (same footprint as \cbl, but a darkenable circle)
+\newcommand{\rbl}[3]{% x y label
+  \draw[bubble] (#1+\cs/2,#2+\cs/2) circle(\br);
+  \node[lbl] at (#1+\cs+1,#2+\cs/2) {#3};
+}
 % empty answer bubble
 \newcommand{\ob}[2]{\draw[bubble] (#1,#2) circle(\br);}
 % write-on field line
@@ -124,19 +129,22 @@
 % ---------------- ID block --------------------------------------------
 % left box
 \draw[panel] (6,26) rectangle (110,52);
-\node[lblb,name=zec] at (9,31) {ZEC (School Code) :};
-\draw[fld] ([xshift=1.2mm]zec.base east) -- (107,0 |- zec.base east);
+\node[lblb,name=zec] at (9,30) {ZEC (School Code) :};
+\draw[fld] ([xshift=1.2mm]zec.base east) -- (52,0 |- zec.base east);
 \node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]zec.base east) {{{SCHOOL_CODE}}};
-\node[lblb,name=bset] at (9,40) {BOOKLET SET :};
-\draw[fld] ([xshift=1.2mm]bset.base east) -- (55,0 |- bset.base east);
+\node[lblb,name=grd] at (56,30) {GRADE :};
+\draw[fld] ([xshift=1.2mm]grd.base east) -- (107,0 |- grd.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]grd.base east) {{{GRADE}}};
+\node[lblb,name=snm] at (9,36.5) {SCHOOL NAME :};
+\draw[fld] ([xshift=1.2mm]snm.base east) -- (107,0 |- snm.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]snm.base east) {{{SCHOOL_NAME}}};
+\node[lblb,name=bset] at (9,43) {BOOKLET SET :};
+\draw[fld] ([xshift=1.2mm]bset.base east) -- (40,0 |- bset.base east);
 \node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]bset.base east) {{{SET_NO}}};
-\node[lblb,name=osn] at (57,40) {OMR SHEET NO.\ : \textcolor{black}{AT\_2026\_}};
+\node[lblb,name=osn] at (44,43) {OMR SHEET NO.\ : \textcolor{black}{{{OMR_PREFIX}}}};
 \draw[fld] ([xshift=1.2mm]osn.base east) -- (107,0 |- osn.base east);
 \node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]osn.base east) {{{OMR_SUFFIX}}};
-\node[lblb,name=grd] at (9,49) {GRADE :};
-\draw[fld] ([xshift=1.2mm]grd.base east) -- (50,0 |- grd.base east);
-\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]grd.base east) {{{GRADE}}};
-\node[lblb,name=sid] at (53,49) {STUDENT ID :};
+\node[lblb,name=sid] at (9,49.5) {STUDENT ID :};
 \draw[fld] ([xshift=1.2mm]sid.base east) -- (107,0 |- sid.base east);
 % right box
 \draw[panel] (112,26) rectangle (184,52);
@@ -155,12 +163,12 @@
 % Panel A : Personal information
 \draw[panel] (6,54) rectangle (98,94);
 \tbar{6}{54}{98}{59}{ncrose}{PERSONAL INFORMATION (Fill as applicable)}
-\node[lblb] at (9,63) {1. Gender (Tick \checkmark)};
-\cbl{9}{65.5}{Male} \cbl{27}{65.5}{Female} \cbl{48}{65.5}{Other}
+\node[lblb] at (9,63) {1. Gender (Darken \textbullet)};
+\rbl{9}{65.5}{Male} \rbl{27}{65.5}{Female} \rbl{48}{65.5}{Other}
 \node[lblb] at (9,73) {3. Language of Instruction};
-\cbl{9}{75.5}{Kiswahili} \cbl{35}{75.5}{English}
+\rbl{9}{75.5}{Kiswahili} \rbl{35}{75.5}{English}
 \node[lblb] at (9,83) {4. Language of Assessment};
-\cbl{9}{85.5}{Kiswahili} \cbl{35}{85.5}{English}
+\rbl{9}{85.5}{Kiswahili} \rbl{35}{85.5}{English}
 % Age sub-grid (right part of panel A)
 \node[lblb] at (69,63) {2. Age};
 \draw[cbox] (69,65.5) rectangle (81,71); \draw[cbox] (75,65.5)--(75,71);
@@ -174,7 +182,7 @@
 \draw[panel] (100,54) rectangle (150,94);
 \tbar{100}{54}{150}{59}{ncrose}{DISABILITY INFORMATION}
 \node[lblb] at (103,63) {Person with disability?};
-\cbl{103}{65.5}{Yes} \cbl{124}{65.5}{No}
+\rbl{103}{65.5}{Yes} \rbl{124}{65.5}{No}
 \node[lblb] at (103,73) {If Yes, type (Tick \checkmark):};
 \cbl{103}{76}{CWSN} \cbl{122}{76}{LD} \cbl{134}{76}{VI} \cbl{143}{76}{HI}
 \cbl{103}{83}{S\&LD} \cbl{122}{83}{ID} \cbl{134}{83}{OthD}
@@ -182,11 +190,11 @@
 % Panel C : Optional subject
 \draw[panel] (152,54) rectangle (184,94);
 \tbar{152}{54}{184}{59}{ncrose}{OPTIONAL SUBJECT}
-\node[lblb] at (154,63) {FORM 4 ONLY (Tick \checkmark one)};
+\node[lblb] at (154,63) {FORM 4 ONLY (Darken \textbullet\ one)};
 \node[anchor=west,text=ncink,font=\tiny,inner sep=0] at (154,67.5)
       {(Not applicable for Std 3 \& Std 7)};
-\cbl{154}{73}{Biology}
-\cbl{154}{80}{Computer Studies}
+\rbl{154}{73}{Biology}
+\rbl{154}{80}{Computer Studies}
 
 % ---------------- Response record -------------------------------------
 \tbar{6}{97}{184}{102}{ncrose}{ACHIEVEMENT TEST RESPONSE RECORD (To be filled by Invigilator after the test)}

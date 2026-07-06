@@ -99,11 +99,14 @@
 \useasboundingbox (0,0) rectangle (184,33);
 \draw[panel] (0,0) rectangle (104,33);
 \node[lblb,name=zec] at (3,6) {ZEC (School Code) :};
-\draw[fld] ([xshift=1.2mm]zec.base east) -- (101,0 |- zec.base east);
+\draw[fld] ([xshift=1.2mm]zec.base east) -- (44,0 |- zec.base east);
 \node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]zec.base east) {{{SCHOOL_CODE}}};
-\node[lblb,name=osn] at (3,14) {OMR Sheet No.\ : \textcolor{black}{TQ\_2026\_}};
+\node[lblb,name=osn] at (48,6) {OMR Sheet No.\ : \textcolor{black}{{{OMR_PREFIX}}}};
 \draw[fld] ([xshift=1.2mm]osn.base east) -- (101,0 |- osn.base east);
 \node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]osn.base east) {{{OMR_SUFFIX}}};
+\node[lblb,name=snm] at (3,14) {School Name :};
+\draw[fld] ([xshift=1.2mm]snm.base east) -- (101,0 |- snm.base east);
+\node[anchor=base west,font=\scriptsize\bfseries,text=black] at ([xshift=1mm]snm.base east) {{{SCHOOL_NAME}}};
 \node[lblb,name=x3] at (3,22) {Teacher Code :};
 \draw[fld] ([xshift=1.2mm]x3.base east) -- (101,0 |- x3.base east);
 \node[lblb] at (3,30) {Grade Level Taught :};
